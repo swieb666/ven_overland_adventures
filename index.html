@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ven Overland Adventures | Expeditions & Route Logs</title>
+  <style>
+    :root {
+      --bg-dark: #141715;
+      --bg-card: #1e2320;
+      --bg-light: #262c28;
+      --accent: #d97724;       /* Expedition Amber / Terracotta */
+      --accent-hover: #b86018;
+      --text-main: #f0f2f0;
+      --text-muted: #a3aba6;
+      --border: #333b36;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Navigation */
+    header {
+      background-color: rgba(20, 23, 21, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(rgba(20, 23, 21, 0.72), rgba(20, 23, 21, 0.88)),
+                  url('https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      padding: 7rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto 2rem auto;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #fff;
+      padding: 0.75rem 1.75rem;
+      border-radius: 4px;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+    }
+
+    section {
+      margin-bottom: 4.5rem;
+    }
+
+    h2 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .card h3 {
+      margin-bottom: 0.75rem;
+      font-size: 1.25rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Route Log Table (Ready for Google Sheets API) */
+    .log-container {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--bg-light);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: rgba(217, 119, 36, 0.2);
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      nav ul {
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="logo">Ven <span>Overland</span> Adventures</div>
+    <nav>
+      <ul>
+        <li><a href="#expeditions">Expeditions</a></li>
+        <li><a href="#routelog">Route Log</a></li>
+        <li><a href="#rig">The Rig & Gear</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <h1>Self-Reliant Overland Travel</h1>
+    <p>Documenting long-distance off-road routes, border crossings, vehicle builds, and remote landscapes across continents.</p>
+    <a href="#expeditions" class="btn">Explore Routes</a>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Expeditions Section -->
+    <section id="expeditions">
+      <h2>Featured Expeditions</h2>
+      <p class="section-subtitle">Key overland journeys, mountain passes, and multi-country traverses.</p>
+      
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="card-tag">Central & South Asia</span>
+            <h3>High-Altitude Passes & Silk Road</h3>
+            <p>Navigating remote mountain corridors, high passes, and cross-border logistics across Asia.</p>
+          </div>
+          <div class="card-meta">
+            <span>Status: Planning / Active</span>
+            <span>4x4 Overland</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="card-tag">Middle East & Arabian Peninsula</span>
+            <h3>Trans-Continental Crossing</h3>
+            <p>Connecting overland routes through deserts, coastal tracks, and maritime vehicle shipping links.</p>
+          </div>
+          <div class="card-meta">
+            <span>Status: Upcoming</span>
+            <span>4x4 Overland</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="card-tag">Europe & Beyond</span>
+            <h3>The Long Drive East</h3>
+            <p>From the Netherlands across Europe and Eurasia—custom preparation, carnets, and route mapping.</p>
+          </div>
+          <div class="card-meta">
+            <span>Status: Archive</span>
+            <span>4x4 Overland</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Dynamic Route Log Section (Prepared for Google Sheets) -->
+    <section id="routelog">
+      <h2>Expedition Route Log</h2>
+      <p class="section-subtitle">Live waypoint and stage tracker (ready to connect directly to a Google Sheet).</p>
+      
+      <div class="log-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage / Date</th>
+              <th>Location</th>
+              <th>Coordinates</th>
+              <th>Notes</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="route-log-body">
+            <!-- Sample rows: These will be replaced dynamically when connected to Google Sheets -->
+            <tr>
+              <td>Stage 01</td>
+              <td>Venlo / Arcen, Netherlands</td>
+              <td>51.4750° N, 6.1780° E</td>
+              <td>Basecamp departure & final vehicle inspection</td>
+              <td><span class="status-badge">Completed</span></td>
+            </tr>
+            <tr>
+              <td>Stage 02</td>
+              <td>Almaty, Kazakhstan</td>
+              <td>43.2389° N, 76.8897° E</td>
+              <td>Central Asia overland hub & resupply</td>
+              <td><span class="status-badge">Planned</span></td>
+            </tr>
+            <tr>
+              <td>Stage 03</td>
+              <td>Leh, Ladakh</td>
+              <td>34.1526° N, 77.5771° E</td>
+              <td>High-altitude acclimatization & mountain circuit</td>
+              <td><span class="status-badge">Planned</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Rig & Setup Section -->
+    <section id="rig">
+      <h2>The Rig & Self-Sufficiency</h2>
+      <p class="section-subtitle">Built for reliability, modularity, and off-grid endurance.</p>
+      
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="card-tag">Vehicle</span>
+            <h3>4x4 Expedition Platform</h3>
+            <p>Prepared for long-distance self-supported travel with upgraded suspension, external TPMS monitoring, and long-range autonomy.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="card-tag">Interior Build</span>
+            <h3>Custom Modular Storage</h3>
+            <p>Vibration-resistant cabinetry, accessible water and provisions storage, and organized recovery gear mounts.</p>
+          </div>
+        </div>
+        <div class="card
