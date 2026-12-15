@@ -188,7 +188,7 @@
       justify-content: space-between;
     }
 
-    /* Route Log Table (Ready for Google Sheets API) */
+    /* Route Log Table (Connected to Google Sheets) */
     .log-container {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
@@ -318,10 +318,10 @@
       </div>
     </section>
 
-    <!-- Dynamic Route Log Section (Prepared for Google Sheets) -->
+    <!-- Dynamic Route Log Section (Populated by Google Sheets) -->
     <section id="routelog">
       <h2>Expedition Route Log</h2>
-      <p class="section-subtitle">Live waypoint and stage tracker (ready to connect directly to a Google Sheet).</p>
+      <p class="section-subtitle">Live waypoint and stage tracker powered by Google Sheets.</p>
       
       <div class="log-container">
         <table>
@@ -335,27 +335,8 @@
             </tr>
           </thead>
           <tbody id="route-log-body">
-            <!-- Sample rows: These will be replaced dynamically when connected to Google Sheets -->
             <tr>
-              <td>Stage 01</td>
-              <td>Venlo / Arcen, Netherlands</td>
-              <td>51.4750° N, 6.1780° E</td>
-              <td>Basecamp departure & final vehicle inspection</td>
-              <td><span class="status-badge">Completed</span></td>
-            </tr>
-            <tr>
-              <td>Stage 02</td>
-              <td>Almaty, Kazakhstan</td>
-              <td>43.2389° N, 76.8897° E</td>
-              <td>Central Asia overland hub & resupply</td>
-              <td><span class="status-badge">Planned</span></td>
-            </tr>
-            <tr>
-              <td>Stage 03</td>
-              <td>Leh, Ladakh</td>
-              <td>34.1526° N, 77.5771° E</td>
-              <td>High-altitude acclimatization & mountain circuit</td>
-              <td><span class="status-badge">Planned</span></td>
+              <td colspan="5" style="text-align:center; color: var(--text-muted);">Loading expedition log...</td>
             </tr>
           </tbody>
         </table>
@@ -382,4 +363,92 @@
             <p>Vibration-resistant cabinetry, accessible water and provisions storage, and organized recovery gear mounts.</p>
           </div>
         </div>
-        <div class="card
+        <div class="card">
+          <div>
+            <span class="card-tag">Navigation & Comms</span>
+            <h3>Offline Mapping & Connectivity</h3>
+            <p>Multi-band 5G/SIM routing, custom GPX/KML trajectory logging, and offline topographic navigation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+      <h2>About Ven Overland Adventures</h2>
+      <p class="section-subtitle">Independent overland travel, route engineering, and field notes.</p>
+      <div class="card">
+        <p style="margin-bottom: 0;">
+          Ven Overland Adventures is a personal travel log dedicated to exploring remote regions by 4x4. 
+          Here you will find stage logs, GPS waypoints, border crossing experiences, and practical lessons learned on the road.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; <span id="year"></span> Ven Overland Adventures. Hosted on GitHub Pages.</p>
+  </footer>
+
+  <!-- Google Sheets CMS Script -->
+  <script>
+    // Automatically set the current year in the footer
+    const yearEl = document.getElementById('year');
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES BELOW:
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxOmbxyH6OndpcANMM3SiZ4n2tZSClxH9KqUY_BczoQKhTBfxlAe_cVTM8LP7ZEp9XC/exec";
+
+    async function loadRouteLog() {
+      const tbody = document.getElementById("route-log-body");
+      if (!tbody) return;
+
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading expedition log...</td></tr>`;
+
+      try {
+        const response = await fetch(SHEET_API_URL);
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+
+        const entries = await response.json();
+        tbody.innerHTML = "";
+
+        if (!Array.isArray(entries) || entries.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No route entries published yet.</td></tr>`;
+          return;
+        }
+
+        entries.forEach(item => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${escapeHTML(item.stage)}</td>
+            <td>${escapeHTML(item.location)}</td>
+            <td>${escapeHTML(item.coordinates)}</td>
+            <td>${escapeHTML(item.notes)}</td>
+            <td><span class="status-badge">${escapeHTML(item.status)}</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        console.error("Failed to load Google Sheet CMS:", error);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: #e06c75;">Unable to load route log right now.</td></tr>`;
+      }
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadRouteLog();
+  </script>
+
+</body>
+</html>
