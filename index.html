@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ven Overland Adventures | Expeditions & Route Logs</title>
+  
+  <!-- Leaflet Map CSS (Free, no API key required) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
   <style>
     :root {
       --bg-dark: #141715;
@@ -44,7 +49,7 @@
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 1000;
       padding: 1rem 2rem;
       display: flex;
       justify-content: space-between;
@@ -188,7 +193,38 @@
       justify-content: space-between;
     }
 
-    /* Route Log Table (Connected to Google Sheets) */
+    /* Map Container */
+    #route-map {
+      height: 440px;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+      background-color: var(--bg-card);
+      z-index: 1;
+    }
+
+    /* Dark-themed Leaflet Popup */
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .popup-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+      font-size: 0.95rem;
+    }
+
+    .popup-notes {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Route Log Table */
     .log-container {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
@@ -246,6 +282,9 @@
       nav ul {
         gap: 1rem;
       }
+      #route-map {
+        height: 320px;
+      }
     }
   </style>
 </head>
@@ -268,7 +307,7 @@
   <section class="hero">
     <h1>Self-Reliant Overland Travel</h1>
     <p>Documenting long-distance off-road routes, border crossings, vehicle builds, and remote landscapes across continents.</p>
-    <a href="#expeditions" class="btn">Explore Routes</a>
+    <a href="#routelog" class="btn">View Live Route Map</a>
   </section>
 
   <!-- Main Content -->
@@ -318,11 +357,15 @@
       </div>
     </section>
 
-    <!-- Dynamic Route Log Section (Populated by Google Sheets) -->
+    <!-- Dynamic Route Map & Log Section (Populated by Google Sheets) -->
     <section id="routelog">
-      <h2>Expedition Route Log</h2>
-      <p class="section-subtitle">Live waypoint and stage tracker powered by Google Sheets.</p>
+      <h2>Expedition Route Map & Log</h2>
+      <p class="section-subtitle">Live waypoints and stage tracker plotted directly from Google Sheets.</p>
       
+      <!-- Interactive Leaflet Map -->
+      <div id="route-map"></div>
+
+      <!-- Waypoint Table -->
       <div class="log-container">
         <table>
           <thead>
@@ -392,16 +435,55 @@
     <p>&copy; <span id="year"></span> Ven Overland Adventures. Hosted on GitHub Pages.</p>
   </footer>
 
-  <!-- Google Sheets CMS Script -->
+  <!-- Leaflet Map JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Google Sheets CMS & Map Plotting Script -->
   <script>
-    // Automatically set the current year in the footer
+    // Set current copyright year
     const yearEl = document.getElementById('year');
     if (yearEl) {
       yearEl.textContent = new Date().getFullYear();
     }
 
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES BELOW:
+    // Connected Google Apps Script Web App URL
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxOmbxyH6OndpcANMM3SiZ4n2tZSClxH9KqUY_BczoQKhTBfxlAe_cVTM8LP7ZEp9XC/exec";
+
+    // Initialize Leaflet Map (default view centered on Eurasia)
+    const map = L.map('route-map').setView([42.0, 45.0], 3);
+
+    // CartoDB Dark Matter tiles
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 18
+    }).addTo(map);
+
+    // Parse coordinates like "51.4750° N, 6.1780° E" or "51.4750, 6.1780"
+    function parseCoordinates(coordStr) {
+      if (!coordStr) return null;
+      const parts = String(coordStr).split(',');
+      if (parts.length !== 2) return null;
+
+      function parsePart(part) {
+        const cleaned = part.trim().toUpperCase();
+        const num = parseFloat(cleaned.replace(/[^0-9.-]/g, ''));
+        if (isNaN(num)) return null;
+        if (cleaned.includes('S') || cleaned.includes('W')) {
+          return -Math.abs(num);
+        }
+        return num;
+      }
+
+      const lat = parsePart(parts[0]);
+      const lng = parsePart(parts[1]);
+
+      if (lat === null || lng === null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        return null;
+      }
+      return [lat, lng];
+    }
 
     async function loadRouteLog() {
       const tbody = document.getElementById("route-log-body");
@@ -421,7 +503,10 @@
           return;
         }
 
+        const routePoints = [];
+
         entries.forEach(item => {
+          // 1. Render row in the HTML table
           const row = document.createElement("tr");
           row.innerHTML = `
             <td>${escapeHTML(item.stage)}</td>
@@ -431,7 +516,44 @@
             <td><span class="status-badge">${escapeHTML(item.status)}</span></td>
           `;
           tbody.appendChild(row);
+
+          // 2. Plot waypoint on the Leaflet map if valid coordinates exist
+          const latLng = parseCoordinates(item.coordinates);
+          if (latLng) {
+            routePoints.push(latLng);
+
+            const marker = L.circleMarker(latLng, {
+              radius: 7,
+              fillColor: "#d97724",
+              color: "#ffffff",
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.95
+            }).addTo(map);
+
+            marker.bindPopup(`
+              <div class="popup-title">${escapeHTML(item.stage)} — ${escapeHTML(item.location)}</div>
+              <div><strong>Status:</strong> ${escapeHTML(item.status)}</div>
+              <div class="popup-notes">${escapeHTML(item.notes)}</div>
+            `);
+          }
         });
+
+        // 3. Draw connecting route line and zoom map to fit all pins
+        if (routePoints.length > 1) {
+          L.polyline(routePoints, {
+            color: '#d97724',
+            weight: 3,
+            opacity: 0.8,
+            dashArray: '6, 8'
+          }).addTo(map);
+        }
+
+        if (routePoints.length > 0) {
+          const bounds = L.latLngBounds(routePoints);
+          map.fitBounds(bounds, { padding: [45, 45], maxZoom: 10 });
+        }
+
       } catch (error) {
         console.error("Failed to load Google Sheet CMS:", error);
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: #e06c75;">Unable to load route log right now.</td></tr>`;
