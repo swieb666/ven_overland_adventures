@@ -204,6 +204,11 @@
       z-index: 1;
     }
 
+    /* Dark-mode filter for free OpenStreetMap tiles */
+    .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
+    }
+
     /* Dark-themed Leaflet Popup */
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
       background-color: var(--bg-card);
@@ -453,10 +458,9 @@
     // Initialize Leaflet Map (default view centered on Eurasia)
     const map = L.map('route-map').setView([42.0, 45.0], 3);
 
-    // CartoDB Dark Matter tiles
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
+    // Standard OpenStreetMap tiles (100% free, no API key required)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 18
     }).addTo(map);
 
