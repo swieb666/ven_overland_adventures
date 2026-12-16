@@ -19,6 +19,8 @@
       --text-main: #f0f2f0;
       --text-muted: #a3aba6;
       --border: #333b36;
+      --success: #5ea873;
+      --error: #e06c75;
     }
 
     * {
@@ -115,12 +117,20 @@
       padding: 0.75rem 1.75rem;
       border-radius: 4px;
       font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
       transition: background-color 0.2s;
     }
 
     .btn:hover {
       background-color: var(--accent-hover);
       text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* Main Container */
@@ -270,6 +280,96 @@
       color: var(--accent);
     }
 
+    /* Field Log Modal (Post from the Road) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 480px;
+      padding: 1.75rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .gps-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.9rem;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .form-feedback {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
@@ -277,6 +377,17 @@
       padding: 2.5rem 1.5rem;
       color: var(--text-muted);
       font-size: 0.9rem;
+    }
+
+    .footer-link {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-left: 0.75rem;
+      cursor: pointer;
+    }
+
+    .footer-link:hover {
+      color: var(--accent);
     }
 
     @media (max-width: 600px) {
@@ -318,51 +429,19 @@
   <!-- Main Content -->
   <main>
 
-    <!-- Expeditions Section -->
+    <!-- Dynamic Expeditions Section (Populated from "Expeditions" tab) -->
     <section id="expeditions">
       <h2>Featured Expeditions</h2>
       <p class="section-subtitle">Key overland journeys, mountain passes, and multi-country traverses.</p>
       
-      <div class="grid">
-        <article class="card">
-          <div>
-            <span class="card-tag">Central & South Asia</span>
-            <h3>High-Altitude Passes & Silk Road</h3>
-            <p>Navigating remote mountain corridors, high passes, and cross-border logistics across Asia.</p>
-          </div>
-          <div class="card-meta">
-            <span>Status: Planning / Active</span>
-            <span>4x4 Overland</span>
-          </div>
-        </article>
-
-        <article class="card">
-          <div>
-            <span class="card-tag">Middle East & Arabian Peninsula</span>
-            <h3>Trans-Continental Crossing</h3>
-            <p>Connecting overland routes through deserts, coastal tracks, and maritime vehicle shipping links.</p>
-          </div>
-          <div class="card-meta">
-            <span>Status: Upcoming</span>
-            <span>4x4 Overland</span>
-          </div>
-        </article>
-
-        <article class="card">
-          <div>
-            <span class="card-tag">Europe & Beyond</span>
-            <h3>The Long Drive East</h3>
-            <p>From the Netherlands across Europe and Eurasia—custom preparation, carnets, and route mapping.</p>
-          </div>
-          <div class="card-meta">
-            <span>Status: Archive</span>
-            <span>4x4 Overland</span>
-          </div>
-        </article>
+      <div class="grid" id="expeditions-grid">
+        <div class="card">
+          <p style="margin-bottom: 0;">Loading expeditions...</p>
+        </div>
       </div>
     </section>
 
-    <!-- Dynamic Route Map & Log Section (Populated by Google Sheets) -->
+    <!-- Dynamic Route Map & Log Section (Populated from "RouteLog" tab) -->
     <section id="routelog">
       <h2>Expedition Route Map & Log</h2>
       <p class="section-subtitle">Live waypoints and stage tracker plotted directly from Google Sheets.</p>
@@ -437,34 +516,113 @@
 
   <!-- Footer -->
   <footer>
-    <p>&copy; <span id="year"></span> Ven Overland Adventures. Hosted on GitHub Pages.</p>
+    <p>
+      © <span id="year"></span> Ven Overland Adventures. Hosted on GitHub Pages.
+      <a href="#post" class="footer-link" id="open-post-modal">Field Log</a>
+    </p>
   </footer>
+
+  <!-- Password-Protected Road Update Modal -->
+  <div class="modal-backdrop" id="post-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Post Field Update</h3>
+        <button class="modal-close" id="close-post-modal" aria-label="Close">×</button>
+      </div>
+
+      <form id="road-update-form">
+        <div class="form-group">
+          <label for="post-target">Target Section</label>
+          <select id="post-target">
+            <option value="RouteLog">Route Log Waypoint</option>
+            <option value="Expeditions">Featured Expedition Card</option>
+          </select>
+        </div>
+
+        <!-- Fields for RouteLog -->
+        <div id="routelog-fields">
+          <div class="form-group">
+            <label for="rl-stage">Stage / Date</label>
+            <input type="text" id="rl-stage" placeholder="e.g., Stage 04 — 18 Dec">
+          </div>
+          <div class="form-group">
+            <label for="rl-location">Location</label>
+            <input type="text" id="rl-location" placeholder="e.g., Khorog, Tajikistan">
+          </div>
+          <div class="form-group">
+            <label for="rl-coords">Coordinates (optional)</label>
+            <div class="gps-row">
+              <input type="text" id="rl-coords" placeholder="37.4897, 71.5530">
+              <button type="button" class="btn-secondary" id="grab-gps-btn">Use Phone GPS</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rl-notes">Field Notes</label>
+            <textarea id="rl-notes" rows="3" placeholder="Road conditions, border crossing, camp spot..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="rl-status">Status</label>
+            <input type="text" id="rl-status" value="Completed">
+          </div>
+        </div>
+
+        <!-- Fields for Expeditions -->
+        <div id="expedition-fields" style="display:none;">
+          <div class="form-group">
+            <label for="ex-region">Region Tag</label>
+            <input type="text" id="ex-region" placeholder="e.g., Pamir & Central Asia">
+          </div>
+          <div class="form-group">
+            <label for="ex-title">Expedition Title</label>
+            <input type="text" id="ex-title" placeholder="e.g., Wakhan Corridor Traverse">
+          </div>
+          <div class="form-group">
+            <label for="ex-desc">Description</label>
+            <textarea id="ex-desc" rows="3" placeholder="Short summary of the expedition..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ex-status">Status</label>
+            <input type="text" id="ex-status" value="Active">
+          </div>
+          <div class="form-group">
+            <label for="ex-type">Vehicle / Category</label>
+            <input type="text" id="ex-type" value="4x4 Overland">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="post-password">CMS Passcode</label>
+          <input type="password" id="post-password" required placeholder="Enter your Config A2 passcode">
+        </div>
+
+        <button type="submit" class="btn" id="submit-post-btn" style="width:100%;">Publish to Google Sheet</button>
+        <div class="form-feedback" id="post-feedback"></div>
+      </form>
+    </div>
+  </div>
 
   <!-- Leaflet Map JavaScript -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <!-- Google Sheets CMS & Map Plotting Script -->
+  <!-- Google Sheets CMS, Map & Road Form Script -->
   <script>
-    // Set current copyright year
     const yearEl = document.getElementById('year');
     if (yearEl) {
       yearEl.textContent = new Date().getFullYear();
     }
 
-    // Connected Google Apps Script Web App URL
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxOmbxyH6OndpcANMM3SiZ4n2tZSClxH9KqUY_BczoQKhTBfxlAe_cVTM8LP7ZEp9XC/exec";
 
-    // Initialize Leaflet Map (default view centered on Eurasia)
+    // Initialize Leaflet Map with free OpenStreetMap tiles
     const map = L.map('route-map').setView([42.0, 45.0], 3);
-
-    // Standard OpenStreetMap tiles (100% free, no API key required)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 18
     }).addTo(map);
 
-    // Parse coordinates like "51.4750° N, 6.1780° E" or "51.4750, 6.1780"
+    let mapLayerGroup = L.layerGroup().addTo(map);
+
     function parseCoordinates(coordStr) {
       if (!coordStr) return null;
       const parts = String(coordStr).split(',');
@@ -474,106 +632,257 @@
         const cleaned = part.trim().toUpperCase();
         const num = parseFloat(cleaned.replace(/[^0-9.-]/g, ''));
         if (isNaN(num)) return null;
-        if (cleaned.includes('S') || cleaned.includes('W')) {
-          return -Math.abs(num);
-        }
+        if (cleaned.includes('S') || cleaned.includes('W')) return -Math.abs(num);
         return num;
       }
 
       const lat = parsePart(parts[0]);
       const lng = parsePart(parts[1]);
-
-      if (lat === null || lng === null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        return null;
-      }
+      if (lat === null || lng === null || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
       return [lat, lng];
     }
 
-    async function loadRouteLog() {
+    async function loadCMSData() {
       const tbody = document.getElementById("route-log-body");
-      if (!tbody) return;
-
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading expedition log...</td></tr>`;
+      const expGrid = document.getElementById("expeditions-grid");
 
       try {
         const response = await fetch(SHEET_API_URL);
         if (!response.ok) throw new Error("HTTP error " + response.status);
 
-        const entries = await response.json();
-        tbody.innerHTML = "";
+        const data = await response.json();
+        const routeEntries = Array.isArray(data) ? data : (data.routeLog || []);
+        const expeditions = Array.isArray(data.expeditions) ? data.expeditions : [];
 
-        if (!Array.isArray(entries) || entries.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No route entries published yet.</td></tr>`;
-          return;
-        }
-
-        const routePoints = [];
-
-        entries.forEach(item => {
-          // 1. Render row in the HTML table
-          const row = document.createElement("tr");
-          row.innerHTML = `
-            <td>${escapeHTML(item.stage)}</td>
-            <td>${escapeHTML(item.location)}</td>
-            <td>${escapeHTML(item.coordinates)}</td>
-            <td>${escapeHTML(item.notes)}</td>
-            <td><span class="status-badge">${escapeHTML(item.status)}</span></td>
-          `;
-          tbody.appendChild(row);
-
-          // 2. Plot waypoint on the Leaflet map if valid coordinates exist
-          const latLng = parseCoordinates(item.coordinates);
-          if (latLng) {
-            routePoints.push(latLng);
-
-            const marker = L.circleMarker(latLng, {
-              radius: 7,
-              fillColor: "#d97724",
-              color: "#ffffff",
-              weight: 2,
-              opacity: 1,
-              fillOpacity: 0.95
-            }).addTo(map);
-
-            marker.bindPopup(`
-              <div class="popup-title">${escapeHTML(item.stage)} — ${escapeHTML(item.location)}</div>
-              <div><strong>Status:</strong> ${escapeHTML(item.status)}</div>
-              <div class="popup-notes">${escapeHTML(item.notes)}</div>
-            `);
+        // 1. Render Featured Expeditions
+        if (expGrid) {
+          expGrid.innerHTML = "";
+          if (expeditions.length === 0) {
+            expGrid.innerHTML = `<div class="card"><p style="margin-bottom:0;">No expeditions added to the Expeditions tab yet.</p></div>`;
+          } else {
+            expeditions.forEach(exp => {
+              const card = document.createElement("article");
+              card.className = "card";
+              card.innerHTML = `
+                <div>
+                  <span class="card-tag">${escapeHTML(exp.region)}</span>
+                  <h3>${escapeHTML(exp.title)}</h3>
+                  <p>${escapeHTML(exp.description)}</p>
+                </div>
+                <div class="card-meta">
+                  <span>Status: ${escapeHTML(exp.status)}</span>
+                  <span>${escapeHTML(exp.type)}</span>
+                </div>
+              `;
+              expGrid.appendChild(card);
+            });
           }
-        });
-
-        // 3. Draw connecting route line and zoom map to fit all pins
-        if (routePoints.length > 1) {
-          L.polyline(routePoints, {
-            color: '#d97724',
-            weight: 3,
-            opacity: 0.8,
-            dashArray: '6, 8'
-          }).addTo(map);
         }
 
-        if (routePoints.length > 0) {
-          const bounds = L.latLngBounds(routePoints);
-          map.fitBounds(bounds, { padding: [45, 45], maxZoom: 10 });
-        }
+        // 2. Render Route Log Table & Map Pins
+        if (tbody) {
+          tbody.innerHTML = "";
+          mapLayerGroup.clearLayers();
 
+          if (routeEntries.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No route entries published yet.</td></tr>`;
+            return;
+          }
+
+          const routePoints = [];
+
+          routeEntries.forEach(item => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td>${escapeHTML(item.stage)}</td>
+              <td>${escapeHTML(item.location)}</td>
+              <td>${escapeHTML(item.coordinates)}</td>
+              <td>${escapeHTML(item.notes)}</td>
+              <td><span class="status-badge">${escapeHTML(item.status)}</span></td>
+            `;
+            tbody.appendChild(row);
+
+            const latLng = parseCoordinates(item.coordinates);
+            if (latLng) {
+              routePoints.push(latLng);
+              const marker = L.circleMarker(latLng, {
+                radius: 7,
+                fillColor: "#d97724",
+                color: "#ffffff",
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.95
+              }).addTo(mapLayerGroup);
+
+              marker.bindPopup(`
+                <div class="popup-title">${escapeHTML(item.stage)} — ${escapeHTML(item.location)}</div>
+                <div><strong>Status:</strong> ${escapeHTML(item.status)}</div>
+                <div class="popup-notes">${escapeHTML(item.notes)}</div>
+              `);
+            }
+          });
+
+          if (routePoints.length > 1) {
+            L.polyline(routePoints, {
+              color: '#d97724',
+              weight: 3,
+              opacity: 0.8,
+              dashArray: '6, 8'
+            }).addTo(mapLayerGroup);
+          }
+
+          if (routePoints.length > 0) {
+            const bounds = L.latLngBounds(routePoints);
+            map.fitBounds(bounds, { padding: [45, 45], maxZoom: 10 });
+          }
+        }
       } catch (error) {
         console.error("Failed to load Google Sheet CMS:", error);
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: #e06c75;">Unable to load route log right now.</td></tr>`;
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--error);">Unable to load route log right now.</td></tr>`;
+        }
       }
     }
 
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
       return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
-    loadRouteLog();
+    // --- Field Log Modal & Road Update Logic ---
+    const modal = document.getElementById("post-modal");
+    const openBtn = document.getElementById("open-post-modal");
+    const closeBtn = document.getElementById("close-post-modal");
+    const targetSelect = document.getElementById("post-target");
+    const routeFields = document.getElementById("routelog-fields");
+    const expFields = document.getElementById("expedition-fields");
+    const gpsBtn = document.getElementById("grab-gps-btn");
+    const updateForm = document.getElementById("road-update-form");
+    const feedbackEl = document.getElementById("post-feedback");
+
+    function openModal() {
+      modal.classList.add("open");
+      feedbackEl.textContent = "";
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      if (window.location.hash === "#post") {
+        history.replaceState(null, "", window.location.pathname);
+      }
+    }
+
+    openBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openModal();
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Automatically open modal if visited via #post bookmark
+    if (window.location.hash === "#post") {
+      openModal();
+    }
+
+    // Switch fields between RouteLog and Expeditions
+    targetSelect.addEventListener("change", () => {
+      if (targetSelect.value === "Expeditions") {
+        routeFields.style.display = "none";
+        expFields.style.display = "block";
+      } else {
+        routeFields.style.display = "block";
+        expFields.style.display = "none";
+      }
+    });
+
+    // One-tap Phone GPS button
+    gpsBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        feedbackEl.style.color = "var(--error)";
+        feedbackEl.textContent = "GPS geolocation is not supported on this browser.";
+        return;
+      }
+      gpsBtn.textContent = "Locating...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          document.getElementById("rl-coords").value = `${lat}, ${lng}`;
+          gpsBtn.textContent = "Use Phone GPS";
+        },
+        (err) => {
+          gpsBtn.textContent = "Use Phone GPS";
+          feedbackEl.style.color = "var(--error)";
+          feedbackEl.textContent = "Could not get GPS fix: " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    // Submit new row to Google Sheets via Apps Script doPost
+    updateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submit-post-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Publishing...";
+      feedbackEl.textContent = "";
+
+      const target = targetSelect.value;
+      const password = document.getElementById("post-password").value;
+
+      let payload = { target, password };
+
+      if (target === "RouteLog") {
+        payload.stage = document.getElementById("rl-stage").value;
+        payload.location = document.getElementById("rl-location").value;
+        payload.coordinates = document.getElementById("rl-coords").value;
+        payload.notes = document.getElementById("rl-notes").value;
+        payload.status = document.getElementById("rl-status").value;
+      } else {
+        payload.region = document.getElementById("ex-region").value;
+        payload.title = document.getElementById("ex-title").value;
+        payload.description = document.getElementById("ex-desc").value;
+        payload.status = document.getElementById("ex-status").value;
+        payload.type = document.getElementById("ex-type").value;
+      }
+
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          feedbackEl.style.color = "var(--success)";
+          feedbackEl.textContent = result.message;
+          updateForm.reset();
+          targetSelect.value = target;
+          await loadCMSData(); // Refresh map, table, and cards immediately
+          setTimeout(closeModal, 1100);
+        } else {
+          feedbackEl.style.color = "var(--error)";
+          feedbackEl.textContent = result.message || "Failed to publish.";
+        }
+      } catch (err) {
+        feedbackEl.style.color = "var(--error)";
+        feedbackEl.textContent = "Network error while posting update.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Publish to Google Sheet";
+      }
+    });
+
+    // Initial load
+    loadCMSData();
   </script>
 
 </body>
