@@ -1,21 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ven Overland Adventures | Expeditions & Route Logs</title>
-  
-  <!-- Leaflet Map CSS (Free, no API key required) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <style>
     :root {
       --bg-dark: #141715;
       --bg-card: #1e2320;
       --bg-light: #262c28;
-      --accent: #d97724;       /* Expedition Amber / Terracotta */
+      --accent: #d97724;
       --accent-hover: #b86018;
       --text-main: #f0f2f0;
       --text-muted: #a3aba6;
@@ -23,30 +19,15 @@
       --success: #5ea873;
       --error: #e06c75;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-dark);
       color: var(--text-main);
       line-height: 1.6;
     }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    /* Navigation */
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
     header {
       background-color: rgba(20, 23, 21, 0.95);
       border-bottom: 1px solid var(--border);
@@ -59,37 +40,11 @@
       align-items: center;
       flex-wrap: wrap;
     }
-
-    .logo {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--text-main);
-    }
-
-    .logo span {
-      color: var(--accent);
-    }
-
-    nav ul {
-      list-style: none;
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    nav a {
-      color: var(--text-main);
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    nav a:hover {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    /* Hero Section */
+    .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-main); }
+    .logo span { color: var(--accent); }
+    nav ul { list-style: none; display: flex; gap: 1.5rem; }
+    nav a { color: var(--text-main); font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: var(--accent); text-decoration: none; }
     .hero {
       background: linear-gradient(rgba(20, 23, 21, 0.72), rgba(20, 23, 21, 0.88)),
                   url('https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
@@ -97,20 +52,8 @@
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
-
-    .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
-      margin-bottom: 1rem;
-      letter-spacing: 0.5px;
-    }
-
-    .hero p {
-      max-width: 650px;
-      margin: 0 auto 2rem auto;
-      font-size: 1.15rem;
-      color: var(--text-muted);
-    }
-
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); margin-bottom: 1rem; letter-spacing: 0.5px; }
+    .hero p { max-width: 650px; margin: 0 auto 2rem auto; font-size: 1.15rem; color: var(--text-muted); }
     .btn {
       display: inline-block;
       background-color: var(--accent);
@@ -121,49 +64,14 @@
       border: none;
       cursor: pointer;
       font-size: 0.95rem;
-      transition: background-color 0.2s;
     }
-
-    .btn:hover {
-      background-color: var(--accent-hover);
-      text-decoration: none;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Main Container */
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 4rem 1.5rem;
-    }
-
-    section {
-      margin-bottom: 4.5rem;
-    }
-
-    h2 {
-      font-size: 1.85rem;
-      margin-bottom: 0.5rem;
-      border-left: 4px solid var(--accent);
-      padding-left: 0.75rem;
-    }
-
-    .section-subtitle {
-      color: var(--text-muted);
-      margin-bottom: 2rem;
-    }
-
-    /* Cards Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-
+    .btn:hover { background-color: var(--accent-hover); text-decoration: none; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    main { max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem; }
+    section { margin-bottom: 4.5rem; }
+    h2 { font-size: 1.85rem; margin-bottom: 0.5rem; border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+    .section-subtitle { color: var(--text-muted); margin-bottom: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
     .card {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
@@ -173,241 +81,43 @@
       flex-direction: column;
       justify-content: space-between;
     }
-
-    .card-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-    }
-
-    .card h3 {
-      margin-bottom: 0.75rem;
-      font-size: 1.25rem;
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .card-meta {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      padding-top: 0.75rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Map Container */
-    #route-map {
-      height: 440px;
-      width: 100%;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      margin-bottom: 1.75rem;
-      background-color: var(--bg-card);
-      z-index: 1;
-    }
-
-    /* Dark-mode filter for free OpenStreetMap tiles */
-    .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
-    }
-
-    /* Dark-themed Leaflet Popup */
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .popup-title {
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 0.25rem;
-      font-size: 0.95rem;
-    }
-
-    .popup-notes {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 0.35rem;
-    }
-
-    /* Route Log Table */
-    .log-container {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background-color: var(--bg-light);
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background-color: rgba(217, 119, 36, 0.2);
-      color: var(--accent);
-    }
-
-    /* Field Log Modal (Post from the Road) */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 100%;
-      max-width: 480px;
-      padding: 1.75rem;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.5rem;
-      cursor: pointer;
-    }
-
-    .form-group {
-      margin-bottom: 1rem;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      background-color: var(--bg-dark);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
-
-    .gps-row {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .btn-secondary {
-      background-color: var(--bg-light);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 0.65rem 0.9rem;
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-size: 0.85rem;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent);
-    }
-
-    .form-feedback {
-      margin-top: 0.85rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      text-align: center;
-      padding: 2.5rem 1.5rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    .footer-link {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin-left: 0.75rem;
-      cursor: pointer;
-    }
-
-    .footer-link:hover {
-      color: var(--accent);
-    }
-
+    .card-tag { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 0.5rem; font-weight: 700; }
+    .card h3 { margin-bottom: 0.75rem; font-size: 1.25rem; }
+    .card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .card-meta { font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 0.75rem; display: flex; justify-content: space-between; }
+    #route-map { height: 440px; width: 100%; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 1.75rem; background-color: var(--bg-card); z-index: 1; }
+    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%); }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background-color: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+    .popup-title { font-weight: 700; color: var(--accent); margin-bottom: 0.25rem; font-size: 0.95rem; }
+    .popup-notes { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.35rem; }
+    .log-container { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+    th { background-color: var(--bg-light); color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    tr:last-child td { border-bottom: none; }
+    .status-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; background-color: rgba(217, 119, 36, 0.2); color: var(--accent); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; width: 100%; max-width: 480px; padding: 1.75rem; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.65rem 0.8rem; background-color: var(--bg-dark); border: 1px solid var(--border); border-radius: 4px; color: var(--text-main); font-family: inherit; font-size: 0.95rem; }
+    .gps-row { display: flex; gap: 0.5rem; }
+    .btn-secondary { background-color: var(--bg-light); color: var(--text-main); border: 1px solid var(--border); padding: 0.65rem 0.9rem; border-radius: 4px; cursor: pointer; white-space: nowrap; font-size: 0.85rem; }
+    .form-feedback { margin-top: 0.85rem; font-size: 0.9rem; font-weight: 500; }
+    footer { border-top: 1px solid var(--border); text-align: center; padding: 2.5rem 1.5rem; color: var(--text-muted); font-size: 0.9rem; }
+    .footer-link { color: var(--text-muted); font-size: 0.8rem; margin-left: 0.75rem; cursor: pointer; }
     @media (max-width: 600px) {
-      header {
-        flex-direction: column;
-        gap: 0.75rem;
-      }
-      nav ul {
-        gap: 1rem;
-      }
-      #route-map {
-        height: 320px;
-      }
+      header { flex-direction: column; gap: 0.75rem; }
+      nav ul { gap: 1rem; }
+      #route-map { height: 320px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation -->
   <header>
     <div class="logo">Ven <span>Overland</span> Adventures</div>
     <nav>
@@ -420,37 +130,25 @@
     </nav>
   </header>
 
-  <!-- Hero Banner -->
   <section class="hero">
     <h1>Self-Reliant Overland Travel</h1>
     <p>Documenting long-distance off-road routes, border crossings, vehicle builds, and remote landscapes across continents.</p>
     <a href="#routelog" class="btn">View Live Route Map</a>
   </section>
 
-  <!-- Main Content -->
   <main>
-
-    <!-- Dynamic Expeditions Section (Populated from "Expeditions" tab) -->
     <section id="expeditions">
       <h2>Featured Expeditions</h2>
       <p class="section-subtitle">Key overland journeys, mountain passes, and multi-country traverses.</p>
-      
       <div class="grid" id="expeditions-grid">
-        <div class="card">
-          <p style="margin-bottom: 0;">Loading expeditions...</p>
-        </div>
+        <div class="card"><p style="margin-bottom:0;">Loading expeditions...</p></div>
       </div>
     </section>
 
-    <!-- Dynamic Route Map & Log Section (Populated from "RouteLog" tab) -->
     <section id="routelog">
       <h2>Expedition Route Map & Log</h2>
       <p class="section-subtitle">Live waypoints and stage tracker plotted directly from Google Sheets.</p>
-      
-      <!-- Interactive Leaflet Map -->
       <div id="route-map"></div>
-
-      <!-- Waypoint Table -->
       <div class="log-container">
         <table>
           <thead>
@@ -463,19 +161,15 @@
             </tr>
           </thead>
           <tbody id="route-log-body">
-            <tr>
-              <td colspan="5" style="text-align:center; color: var(--text-muted);">Loading expedition log...</td>
-            </tr>
+            <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading expedition log...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Rig & Setup Section -->
     <section id="rig">
       <h2>The Rig & Self-Sufficiency</h2>
       <p class="section-subtitle">Built for reliability, modularity, and off-grid endurance.</p>
-      
       <div class="grid">
         <div class="card">
           <div>
@@ -501,21 +195,18 @@
       </div>
     </section>
 
-    <!-- About Section -->
     <section id="about">
       <h2>About Ven Overland Adventures</h2>
       <p class="section-subtitle">Independent overland travel, route engineering, and field notes.</p>
       <div class="card">
         <p style="margin-bottom: 0;">
-          Ven Overland Adventures is a personal travel log dedicated to exploring remote regions by 4x4. 
+          Ven Overland Adventures is a personal travel log dedicated to exploring remote regions by 4x4.
           Here you will find stage logs, GPS waypoints, border crossing experiences, and practical lessons learned on the road.
         </p>
       </div>
     </section>
-
   </main>
 
-  <!-- Footer -->
   <footer>
     <p>
       © <span id="year"></span> Ven Overland Adventures. Hosted on GitHub Pages.
@@ -523,14 +214,12 @@
     </p>
   </footer>
 
-  <!-- Password-Protected Road Update Modal -->
   <div class="modal-backdrop" id="post-modal">
     <div class="modal-box">
       <div class="modal-header">
         <h3>Post Field Update</h3>
         <button class="modal-close" id="close-post-modal" aria-label="Close">×</button>
       </div>
-
       <form id="road-update-form">
         <div class="form-group">
           <label for="post-target">Target Section</label>
@@ -539,12 +228,10 @@
             <option value="Expeditions">Featured Expedition Card</option>
           </select>
         </div>
-
-        <!-- Fields for RouteLog -->
         <div id="routelog-fields">
           <div class="form-group">
             <label for="rl-stage">Stage / Date</label>
-            <input type="text" id="rl-stage" placeholder="e.g., Stage 04 — 18 Dec">
+            <input type="text" id="rl-stage" placeholder="e.g., Stage 04">
           </div>
           <div class="form-group">
             <label for="rl-location">Location</label>
@@ -566,8 +253,6 @@
             <input type="text" id="rl-status" value="Completed">
           </div>
         </div>
-
-        <!-- Fields for Expeditions -->
         <div id="expedition-fields" style="display:none;">
           <div class="form-group">
             <label for="ex-region">Region Tag</label>
@@ -590,7 +275,6 @@
             <input type="text" id="ex-type" value="4x4 Overland">
           </div>
         </div>
-
         <div class="form-group">
           <label for="post-password">CMS Passcode</label>
           <input type="password" id="post-password" autocomplete="current-password" required placeholder="Enter your Config A2 passcode">
@@ -601,12 +285,7 @@
     </div>
   </div>
 
-  <!-- Leaflet Map JavaScript -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-  <!-- Google Sheets CMS, Map & Road Form Script -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     const yearEl = document.getElementById('year');
     if (yearEl) {
